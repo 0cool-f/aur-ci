@@ -12,6 +12,9 @@ inputs:
   write-srcinfo:
     description: Rewrite .SRCINFO instead of failing when it is out of date
     default: "false"
+  strict:
+    description: Install the depends and fail on namcap errors and on missing libraries
+    default: "false"
 
 runs:
   using: composite
@@ -21,8 +24,10 @@ runs:
         PKG_PATH: ${{ inputs.path }}
         UPDATE_SUMS: ${{ inputs.update-sums }}
         WRITE_SRCINFO: ${{ inputs.write-srcinfo }}
+        STRICT: ${{ inputs.strict }}
       run: |
         args=()
         [[ "$UPDATE_SUMS" == true ]] && args+=(--update-sums)
         [[ "$WRITE_SRCINFO" == true ]] && args+=(--write-srcinfo)
+        [[ "$STRICT" == true ]] && args+=(--strict)
         "$GITHUB_ACTION_PATH/check.sh" "${args[@]}" "$GITHUB_WORKSPACE/$PKG_PATH"

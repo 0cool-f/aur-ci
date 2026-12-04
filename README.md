@@ -13,8 +13,10 @@ A reusable workflow, called with the AUR `pkgbase`:
 2. It applies the caller's `ci/update.sh VERSION NOTES` (run inside the AUR checkout) or, when there
    is none, sets `pkgver` and resets `pkgrel`. When `ci/update.sh` prints anything but `match`, it
    opens an issue with NOTES in the caller repository and fails without publishing.
-3. It refreshes the checksums, builds the package with `makepkg` and `namcap` in an Arch container
-   and rewrites `.SRCINFO`. No secret is available up to this point.
+3. It refreshes the checksums (unless `update-sums: false`, for an `ci/update.sh` that sets them),
+   builds the package with `makepkg` and `namcap` in an Arch container and rewrites `.SRCINFO`.
+   With `strict: true` it also installs the depends and fails on namcap errors and on libraries
+   missing in `/usr/bin`. No secret is available up to this point.
 4. `publish`, in the caller's `aur` environment, clones the AUR repository with
    `AUR_SSH_PRIVATE_KEY`, applies the change only if the repository has not moved since `bump`, and
    pushes `chore: update to X` without forcing.
@@ -30,7 +32,9 @@ ci/update.sh                    optional, see above
                                 uses: 0cool-f/aur-ci/.github/workflows/update.yml@v1
 ```
 
-The caller grants `contents: read` and `issues: write` and passes `secrets: inherit`. The repository
+`ci/latest.sh` and `ci/update.sh` get a read-only `GH_TOKEN`, enough for `gh` against public
+upstream repositories. The caller grants `contents: read` and `issues: write` and passes
+`secrets: inherit`. The repository
 needs an `aur` environment restricted to `main` with the `AUR_SSH_PRIVATE_KEY` secret. Scheduled runs
 come from an external scheduler through `workflow_dispatch`, since GitHub disables `schedule` in
 public repositories after 60 days without activity.

@@ -14,6 +14,10 @@ on:
         description: Refresh the PKGBUILD checksums with updpkgsums after the version bump
         type: boolean
         default: true
+      strict:
+        description: Install the depends and fail on namcap errors and on missing libraries
+        type: boolean
+        default: false
       dry-run:
         description: Build the update without publishing it
         type: boolean
@@ -49,6 +53,8 @@ jobs:
 
       - name: Find a newer upstream release
         id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           latest=$(updater/ci/latest.sh)
           current=$(sed -n 's/^\tpkgver = //p' aur/.SRCINFO)
@@ -68,6 +74,7 @@ jobs:
         if: steps.latest.outputs.version != ''
         working-directory: aur
         env:
+          GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.latest.outputs.version }}
         run: |
           notes=$RUNNER_TEMP/notes.md
@@ -104,6 +111,7 @@ jobs:
           path: aur
           update-sums: ${{ inputs.update-sums }}
           write-srcinfo: "true"
+          strict: ${{ inputs.strict }}
 
       - name: Export the change
         id: patch
